@@ -80,6 +80,19 @@ int mssl_aes128_gcm_decrypt_aad(const uint8_t key[16], const uint8_t iv[12],
     return gcm_open(key, 16, iv, aad, aad_len, ct, len, tag, pt);
 }
 
+void mssl_aes256_gcm_encrypt_aad(const uint8_t key[32], const uint8_t iv[12],
+                                 const uint8_t* aad, size_t aad_len,
+                                 const uint8_t* pt, size_t len, uint8_t* ct, uint8_t tag[16]) {
+    gcm_seal(key, 32, iv, aad, aad_len, pt, len, ct, tag);
+}
+
+int mssl_aes256_gcm_decrypt_aad(const uint8_t key[32], const uint8_t iv[12],
+                                const uint8_t* aad, size_t aad_len,
+                                const uint8_t* ct, size_t len, const uint8_t tag[16],
+                                uint8_t* pt) {
+    return gcm_open(key, 32, iv, aad, aad_len, ct, len, tag, pt);
+}
+
 size_t dlr_seal(const uint8_t key[32], const uint8_t* pt, size_t len, uint8_t* out) {
     /* The caller fills out[0..11] with a fresh nonce first. Reusing a nonce
      * under one key destroys GCM completely. */

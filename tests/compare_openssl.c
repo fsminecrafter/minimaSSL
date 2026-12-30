@@ -24,7 +24,6 @@ int main(void) {
         fill(key, 32); fill(iv, 12); fill(aad, 64); fill(pt, (size_t)n);
 
         for (int bits = 128; bits <= 256; bits += 128) {
-            if (bits == 256) an = 0;            /* the one-shot call takes no AAD */
             EVP_CIPHER_CTX* c = EVP_CIPHER_CTX_new();
             EVP_EncryptInit_ex(c, bits == 128 ? EVP_aes_128_gcm() : EVP_aes_256_gcm(), NULL, key, iv);
             if (an) EVP_EncryptUpdate(c, NULL, &l, aad, an);
@@ -33,7 +32,7 @@ int main(void) {
             EVP_CIPHER_CTX_ctrl(c, EVP_CTRL_GCM_GET_TAG, 16, tag2);
             EVP_CIPHER_CTX_free(c);
             if (bits == 128) mssl_aes128_gcm_encrypt_aad(key, iv, aad, (size_t)an, pt, (size_t)n, ours, tag);
-            else dlr_aes256_gcm_encrypt(key, iv, pt, (size_t)n, ours, tag);
+            else mssl_aes256_gcm_encrypt_aad(key, iv, aad, (size_t)an, pt, (size_t)n, ours, tag);
             if (memcmp(ours, theirs, (size_t)n) || memcmp(tag, tag2, 16)) die("AES-GCM", i);
         }
 
