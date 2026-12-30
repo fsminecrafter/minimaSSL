@@ -1,6 +1,7 @@
 #include <openssl/evp.h>
 #include <openssl/sha.h>
 #include <openssl/rand.h>
+#include <minimaSSL/drbg.h>
 #include <minimaSSL/tls_gcm.h>
 #include <minimaSSL/tls13_kdf.h>
 #include "crypto.h"
@@ -164,7 +165,30 @@ static void test_x25519(void) {
     u[0] = 1;          CHECK(!mssl_x25519(o, k, u));
 }
 
+static void test_drbg(void) {
+    /* A zero key gives the ChaCha20 key stream of RFC 8439, A.1, vectors
+     * 1 (its first half becomes the next key) and 2 (the output). */
+    mssl_drbg d = {{0}}, e;
+    unsigned char a[64], b[200], c[200];
+    mssl_drbg_generate(&d, a, 64);
+    CHECK(is_hex(d.key, 32, "76b8e0ada0f13d90405d6ae55386bd28bdd219b8a08ded1aa836efcc8b770dc7"));
+    CHECK(is_hex(a, 64, "9f07e7be5551387a98ba977c732d080dcb0f29a048e3656912c6533e32ee7aed"
+                        "29b721769ce64e43d57133b074d839d531ed1f28510afb45ace10a1f4b794d6f"));
+    e = d;
+    mssl_drbg_generate(&d, b, 200);
+    mssl_drbg_generate(&e, c, 200);
+    CHECK(memcmp(b, c, 200) == 0);              /* same state, same numbers */
+    mssl_drbg_generate(&d, c, 200);
+    CHECK(memcmp(b, c, 200) != 0);              /* never the same twice */
+    e = d;
+    mssl_drbg_add(&e, "x", 1);
+    mssl_drbg_generate(&d, b, 32);
+    mssl_drbg_generate(&e, c, 32);
+    CHECK(memcmp(b, c, 32) != 0);               /* input changes the output */
+}
+
 int main(void) {
+    test_drbg();
     test_gcm128();
     test_gcm256();
     test_kdf();
