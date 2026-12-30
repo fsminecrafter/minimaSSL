@@ -1,16 +1,10 @@
 #include <openssl/sha.h>
-#include <stddef.h>
 #include "crypto.h"
 
 static void sha_cleanse(void* p, size_t n) {
     volatile unsigned char* v = (volatile unsigned char*)p;
     while (n--) *v++ = 0;
 }
-
-/*
- * SHA256_CTX and dlr_sha256_ctx intentionally have the same ABI/layout.
- * Keep the cast local so the public header stays independent of src/.
- */
 
 int SHA256_Init(SHA256_CTX* c) {
     if (!c) return 0;
@@ -34,4 +28,17 @@ int SHA256_Final(unsigned char* md, SHA256_CTX* c) {
     dlr_sha256_final((dlr_sha256_ctx*)c, md);
     sha_cleanse(c, sizeof *c);
     return 1;
+}
+
+unsigned char* SHA256(const unsigned char* d, size_t n, unsigned char* md) {
+    static unsigned char static_md[SHA256_DIGEST_LENGTH];
+    SHA256_CTX c;
+    if (!md) md = static_md;
+    if (!SHA256_Init(&c) ||
+        !SHA256_Update(&c, d, n) ||
+        !SHA256_Final(md, &c)) {
+        sha_cleanse(&c, sizeof c);
+        return NULL;
+    }
+    return md;
 }
