@@ -9,6 +9,7 @@ safe HTTPS connections.
 | `openssl/evp.h` | AES-256-GCM with the `EVP_*` calls |
 | `openssl/sha.h` | SHA-256 |
 | `openssl/rand.h` | `RAND_bytes()` |
+| `minimaSSL/drbg.h` | A random number generator for the kernel |
 | `minimaSSL/tls_gcm.h` | AES-128-GCM with associated data |
 | `minimaSSL/tls13_kdf.h` | HMAC, HKDF and X25519 for TLS 1.3 |
 | `minimaSSL/x509.h` | Certificate chain, host name and date checks |

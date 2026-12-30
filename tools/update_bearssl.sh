@@ -6,7 +6,7 @@
 set -eu
 src=$1
 dst=$(dirname "$0")/../src/bearssl
-files="aes_ct64 aes_ct64_ctr aes_ct64_enc ccopy dec32be dec32le dec64be
+files="aes_ct64 chacha20_ct aes_ct64_ctr aes_ct64_enc ccopy dec32be dec32le dec64be
        ec_all_m31 ec_c25519_m64 ec_p256_m64 ec_prime_i31 ec_secp256r1
        ec_secp384r1 ec_secp521r1 ecdsa_atr ecdsa_i31_bits
        ecdsa_i31_vrfy_asn1 ecdsa_i31_vrfy_raw enc32be enc32le enc64be gcm

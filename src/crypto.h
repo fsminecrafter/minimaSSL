@@ -37,9 +37,8 @@ void dlr_aes256_gcm_encrypt(const uint8_t key[32], const uint8_t iv[12],
                             const uint8_t* pt, size_t len,
                             uint8_t* ct, uint8_t tag[16]);
 
-// Returns 1 if the tag verifies, 0 otherwise. The tag is checked before
-// anything is decrypted; on failure `pt` is zeroed (len bytes). In place
-// (pt == ct) is allowed.
+// Returns 1 if the tag verifies, 0 otherwise with `pt` zeroed (len
+// bytes). In place (pt == ct) is allowed.
 int dlr_aes256_gcm_decrypt(const uint8_t key[32], const uint8_t iv[12],
                            const uint8_t* ct, size_t len,
                            const uint8_t tag[16], uint8_t* pt);
